@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Shekinah - Controle de Salgados</title>
+    <style>
+        /* ===== PALETA TERRORA ===== */
+        :root {
+            --bg-primary: #F5EFE6;
+            --bg-card: #E8DDD0;
+            --bg-input: #FDFBF7;
+            --brown-dark: #4A3525;
+            --brown-medium: #8B5E3C;
+            --orange-burnt: #C47A3A;
+            --sand: #D4C5B2;
+            --shadow: rgba(74, 53, 37, 0.15);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --success: #4CAF50;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--brown-dark);
+            min-height: 100vh;
+            padding: 16px 16px 100px 16px;
+            display: flex;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .app {
+            max-width: 480px;
+            width: 100%;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--sand);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--brown-medium);
+            letter-spacing: -0.5px;
+        }
+        .header h1 span {
+            color: var(--orange-burnt);
+        }
+        .header .date {
+            font-size: 14px;
+            color: var(--brown-medium);
+            background: var(--bg-card);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        /* ===== TABS ===== */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 18px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 4px;
+            flex-wrap: wrap;
+        }
+        .tabs button {
+            flex: 1;
+            min-width: 50px;
+            padding: 10px 4px;
+            border: none;
+            border-radius: 12px;
+            background: transparent;
+            font-weight: 600;
+            font-size: 11px;
+            color: var(--brown-medium);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+        .tabs button.active {
+            background: var(--brown-medium);
+            color: #fff;
+            box-shadow: 0 2px 8px var(--shadow);
+            transform: scale(1.02);
+        }
+        .tabs button:hover:not(.active) {
+            background: var(--sand);
+            transform: translateY(-2px);
+        }
+        .tabs button .badge-tab {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--danger);
+            color: #fff;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        /* ===== RESUMO ===== */
+        .resumo {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px var(--shadow);
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            text-align: center;
+            transition: var(--transition);
+        }
+        .resumo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px var(--shadow);
+        }
+        .resumo-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .resumo-item .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--brown-medium);
+            letter-spacing: 0.5px;
+        }
+        .resumo-item .value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--brown-dark);
+            margin-top: 2px;
+            transition: var(--transition);
+        }
+        .resumo-item .value small {
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        /* ===== BOTÕES ===== */
+        .btn-nova {
+            width: 100%;
+            padding: 14px;
+            background: var(--brown-medium);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(139, 94, 60, 0.3);
+            letter-spacing: 0.3px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-nova:hover {
+            background: #7a5233;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 94, 60, 0.4);
+        }
+        .btn-nova:active {
+            transform: scale(0.96);
+        }
+
+        .btn-secundario {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-card);
+            color: var(--brown-dark);
+            border: 2px solid var(--sand);
+            border-radius: var(--radius);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 12px;
+        }
+        .btn-secundario:hover {
+            background: var(--sand);
+            transform: translateY(-2px);
+        }
+        .btn-secundario:active {
+            transform: scale(0.97);
+        }
+
+        .btn-perigo {
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            color: var(--danger);
+            border: 2px dashed var(--danger);
+            border-radius: var(--radius);
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-perigo:hover {
+            background: rgba(231, 76, 60, 0.1);
+            transform: translateY(-2px);
+        }
+        .btn-perigo:active {
+            transform: scale(0.97);
+        }
+
+        .btn-salvar-pequeno {
+            padding: 6px 14px;
+            background: var(--orange-burnt);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-salvar-pequeno:hover {
+            background: #b06a30;
+            transform: scale(1.05);
+        }
+
+        .btn-pagar-cliente {
+            padding: 4px 12px;
+            background: var(--success);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-pagar-cliente:hover {
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+        }
+        .btn-pendente-cliente {
+            padding: 4px 12px;
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-pendente-cliente:hover {
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+        }
+
+        /* ===== LISTA DE SALGADOS (VENDAS) ===== */
+        .lista-salgados {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card-salgado {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            box-shadow: 0 2px 6px var(--shadow);
+            border-left: 4px solid var(--orange-burnt);
+            transition: var(--transition);
+            animation: slideDown 0.3s ease;
+        }
+        .card-salgado:hover {
+            transform: translateX(6px) scale(1.01);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .card-salgado .topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .card-salgado .topo .nome {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--brown-dark);
+        }
+        .card-salgado .topo .estoque {
+            font-size: 12px;
+            background: var(--bg-primary);
+            padding: 2px 10px;
+            border-radius: 10px;
+            color: var(--brown-medium);
+        }
+        .card-salgado .topo .estoque.baixo {
+            background: var(--danger);
+            color: #fff;
+            animation: pulse 1s infinite;
+        }
+
+        .card-salgado .detalhe {
+            font-size: 13px;
+            color: var(--brown-medium);
+        }
+        .card-salgado .detalhe span {
+            font-weight: 600;
+        }
+
+        .card-salgado .rodape {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--sand);
+        }
+        .card-salgado .rodape .qtd {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--brown-dark);
+        }
+        .card-salgado .rodape .qtd small {
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--brown-medium);
+        }
+        .card-salgado .rodape .qtd .bandeja {
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--brown-medium);
+        }
+        .card-salgado .rodape .valor {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--orange-burnt);
+        }
+
+        /* ===== HISTÓRICO ===== */
+        .historico-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .item-historico {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid var(--sand);
+            transition: var(--transition);
+            animation: slideDown 0.25s ease;
+        }
+        .item-historico:hover {
+            border-left-color: var(--orange-burnt);
+            transform: translateX(4px);
+        }
+        .item-historico .info-hist {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+        }
+        .item-historico .info-hist .nome-hist {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .item-historico .info-hist .detalhe-hist {
+            font-size: 12px;
+            color: var(--brown-medium);
+        }
+        .item-historico .info-hist .detalhe-hist .badge {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+        .badge-vista {
+            background: var(--success);
+            color: #fff;
+        }
+        .badge-prazo {
+            background: var(--warning);
+            color: #fff;
+        }
+        .badge-pago {
+            background: var(--success);
+            color: #fff;
+        }
+        .badge-pendente {
+            background: var(--danger);
+            color: #fff;
+            animation: pulse 1.5s infinite;
+        }
+        .item-historico .total-hist {
+            font-weight: 700;
+            color: var(--orange-burnt);
+            font-size: 16px;
+            margin: 0 12px;
+        }
+        .item-historico .btn-excluir-hist {
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+        .item-historico .btn-excluir-hist:hover {
+            background: rgba(231, 76, 60, 0.15);
+            transform: scale(1.1);
+        }
+
+        .filtros {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .filtros select,
+        .filtros input {
+            flex: 1;
+            min-width: 90px;
+            padding: 8px 10px;
+            border: 2px solid var(--sand);
+            border-radius: 12px;
+            background: var(--bg-input);
+            font-size: 13px;
+            color: var(--brown-dark);
+            outline: none;
+            transition: var(--transition);
+        }
+        .filtros select:focus,
+        .filtros input:focus {
+            border-color: var(--orange-burnt);
+            box-shadow: 0 0 0 3px rgba(196, 122, 58, 0.2);
+        }
+
+        /* ===== DASHBOARD ===== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .dashboard-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 14px;
+            text-align: center;
+            box-shadow: 0 2px 6px var(--shadow);
+            transition: var(--transition);
+            animation: slideDown 0.3s ease;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        .dashboard-card .dash-icon {
+            font-size: 28px;
+            margin-bottom: 4px;
+        }
+        .dashboard-card .dash-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--brown-medium);
+        }
+        .dashboard-card .dash-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--brown-dark);
+        }
+        .dashboard-card .dash-value.destaque {
+            color: var(--orange-burnt);
+        }
+        .dashboard-card .dash-value.verde {
+            color: var(--success);
+        }
+        .dashboard-card .dash-value.vermelho {
+            color: var(--danger);
+        }
+
+        /* ===== CLIENTES ===== */
+        .cliente-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .cliente-item {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 14px 16px;
+            border-left: 4px solid var(--brown-medium);
+            transition: var(--transition);
+            animation: slideDown 0.25s ease;
+        }
+        .cliente-item:hover {
+            border-left-color: var(--orange-burnt);
+            transform: translateX(4px);
+        }
+        .cliente-item.devedor {
+            border-left-color: var(--danger);
+            background: rgba(231, 76, 60, 0.05);
+        }
+        .cliente-item .cliente-nome {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--brown-dark);
+        }
+        .cliente-item .cliente-total {
+            font-size: 14px;
+            color: var(--orange-burnt);
+            font-weight: 600;
+        }
+        .cliente-item .cliente-detalhes {
+            font-size: 12px;
+            color: var(--brown-medium);
+            margin-top: 4px;
+        }
+        .cliente-item .cliente-pendencia {
+            font-size: 12px;
+            color: var(--danger);
+            font-weight: 700;
+            margin-top: 2px;
+        }
+        .cliente-item .cliente-acoes {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .cliente-item .cliente-vendas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 6px;
+        }
+        .cliente-item .cliente-vendas .venda-mini {
+            background: var(--bg-primary);
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 11px;
+            border: 1px solid var(--sand);
+        }
+        .cliente-item .cliente-vendas .venda-mini.pendente {
+            border-color: var(--danger);
+            background: rgba(231, 76, 60, 0.1);
+        }
+        .cliente-item .cliente-vendas .venda-mini.pago {
+            border-color: var(--success);
+            background: rgba(76, 175, 80, 0.1);
+        }
+        .filtro-cliente {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .filtro-cliente input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid var(--sand);
+            border-radius: 12px;
+            background: var(--bg-input);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition);
+        }
+        .filtro-cliente input:focus {
+            border-color: var(--orange-burnt);
+            box-shadow: 0 0 0 3px rgba(196, 122, 58, 0.2);
+        }
+
+        /* ===== DIÁRIO ===== */
+        .diario-dia {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px var(--shadow);
+            animation: slideDown 0.25s ease;
+            transition: var(--transition);
+        }
+        .diario-dia:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        .diario-dia .diario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--sand);
+        }
+        .diario-dia .diario-header .diario-data {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--brown-dark);
+        }
+        .diario-dia .diario-header .diario-total {
+            font-weight: 700;
+            color: var(--orange-burnt);
+            font-size: 16px;
+        }
+        .diario-dia .diario-items {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .diario-dia .diario-items .diario-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 4px 0;
+            border-bottom: 1px solid var(--sand);
+        }
+        .diario-dia .diario-items .diario-item:last-child {
+            border-bottom: none;
+        }
+        .diario-dia .diario-items .diario-item .diario-nome {
+            font-weight: 500;
+        }
+        .diario-dia .diario-items .diario-item .diario-qtd {
+            color: var(--brown-medium);
+        }
+
+        /* ===== GERENCIAMENTO DE SALGADOS ===== */
+        .salgados-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .salgado-item {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--brown-medium);
+            transition: var(--transition);
+            animation: slideDown 0.25s ease;
+        }
+        .salgado-item:hover {
+            border-left-color: var(--orange-burnt);
+            transform: translateX(4px);
+        }
+
+        .salgado-item .salgado-info {
+            flex: 1;
+        }
+        .salgado-item .salgado-info .salgado-nome {
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--brown-dark);
+        }
+        .salgado-item .salgado-info .salgado-detalhes {
+            font-size: 13px;
+            color: var(--brown-medium);
+        }
+        .salgado-item .salgado-info .salgado-detalhes span {
+            font-weight: 600;
+            color: var(--brown-dark);
+        }
+
+        .salgado-item .salgado-acoes {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .salgado-item .salgado-acoes button {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 8px;
+            transition: var(--transition);
+            opacity: 0.6;
+        }
+        .salgado-item .salgado-acoes button:hover {
+            opacity: 1;
+            background: var(--bg-primary);
+            transform: scale(1.1);
+        }
+        .salgado-item .salgado-acoes .btn-excluir-salgado {
+            color: var(--danger);
+        }
+        .salgado-item .salgado-acoes .btn-editar-salgado {
+            color: var(--orange-burnt);
+        }
+
+        .salgado-item .salgado-edit {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+            flex: 1;
+        }
+        .salgado-item .salgado-edit input {
+            padding: 6px 10px;
+            border: 2px solid var(--sand);
+            border-radius: 8px;
+            background: var(--bg-input);
+            font-size: 13px;
+            color: var(--brown-dark);
+            outline: none;
+            transition: var(--transition);
+            min-width: 60px;
+            flex: 1;
+        }
+        .salgado-item .salgado-edit input:focus {
+            border-color: var(--orange-burnt);
+        }
+        .salgado-item .salgado-edit .input-nome {
+            flex: 2;
+            min-width: 100px;
+        }
+        .salgado-item .salgado-edit .input-valor {
+            flex: 1;
+            min-width: 70px;
+        }
+        .salgado-item .salgado-edit .input-estoque {
+            flex: 1;
+            min-width: 60px;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(74, 53, 37, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal {
+            background: var(--bg-primary);
+            border-radius: var(--radius);
+            max-width: 420px;
+            width: 100%;
+            padding: 28px 24px 24px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+            max-height: 95vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideDown 0.3s ease;
+        }
+
+        .modal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal .modal-header h2 {
+            font-size: 20px;
+            color: var(--brown-medium);
+        }
+        .modal .modal-header .fechar {
+            font-size: 28px;
+            background: none;
+            border: none;
+            color: var(--brown-medium);
+            cursor: pointer;
+            line-height: 1;
+            padding: 0 4px;
+            transition: var(--transition);
+        }
+        .modal .modal-header .fechar:hover {
+            transform: rotate(90deg);
+        }
+
+        .modal label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--brown-dark);
+            margin-top: 14px;
+            margin-bottom: 4px;
+        }
+
+        .modal select,
+        .modal input[type="number"],
+        .modal input[type="text"],
+        .modal input[type="date"],
+        .modal textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--sand);
+            border-radius: 12px;
+            background: var(--bg-input);
+            font-size: 16px;
+            color: var(--brown-dark);
+            outline: none;
+            transition: var(--transition);
+            appearance: auto;
+        }
+        .modal select:focus,
+        .modal input:focus,
+        .modal textarea:focus {
+            border-color: var(--orange-burnt);
+            box-shadow: 0 0 0 3px rgba(196, 122, 58, 0.2);
+        }
+        .modal textarea {
+            resize: vertical;
+            min-height: 50px;
+            font-family: inherit;
+        }
+
+        .modal .row-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+        .modal .row-buttons .btn-toggle {
+            flex: 1;
+            min-width: 70px;
+            padding: 10px 0;
+            border: 2px solid var(--sand);
+            border-radius: 12px;
+            background: var(--bg-input);
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--brown-dark);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+        .modal .row-buttons .btn-toggle.active {
+            background: var(--brown-medium);
+            border-color: var(--brown-medium);
+            color: #fff;
+            transform: scale(1.02);
+        }
+        .modal .row-buttons .btn-toggle:hover:not(.active) {
+            background: var(--sand);
+        }
+
+        .modal .row-buttons .btn-toggle-forma {
+            flex: 1;
+            min-width: 60px;
+            padding: 8px 0;
+            border: 2px solid var(--sand);
+            border-radius: 12px;
+            background: var(--bg-input);
+            font-weight: 500;
+            font-size: 13px;
+            color: var(--brown-dark);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+        .modal .row-buttons .btn-toggle-forma.active {
+            background: var(--orange-burnt);
+            border-color: var(--orange-burnt);
+            color: #fff;
+            transform: scale(1.02);
+        }
+        .modal .row-buttons .btn-toggle-forma:hover:not(.active) {
+            background: var(--sand);
+        }
+
+        .modal .total-modal {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 2px solid var(--sand);
+            display: flex;
+            justify-content: space-between;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--brown-dark);
+        }
+        .modal .total-modal span:last-child {
+            color: var(--orange-burnt);
+        }
+
+        .btn-salvar {
+            width: 100%;
+            margin-top: 18px;
+            padding: 14px;
+            background: var(--orange-burnt);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(196, 122, 58, 0.3);
+        }
+        .btn-salvar:hover {
+            background: #b06a30;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(196, 122, 58, 0.4);
+        }
+        .btn-salvar:active {
+            transform: scale(0.96);
+        }
+
+        .btn-pagar {
+            padding: 4px 12px;
+            background: var(--success);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-pagar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+        }
+
+        /* ===== NOTIFICAÇÃO ===== */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--brown-dark);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            animation: slideDown 0.4s ease;
+            max-width: 90%;
+            text-align: center;
+            transition: var(--transition);
+        }
+        .notification.success {
+            background: var(--success);
+        }
+        .notification.error {
+            background: var(--danger);
+        }
+        .notification.warning {
+            background: var(--warning);
+            color: var(--brown-dark);
+        }
+        .notification.hidden {
+            opacity: 0;
+            transform: translateX(-50%) translateY(-30px);
+            pointer-events: none;
+        }
+
+        /* ===== SCROLL ===== */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--sand);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--brown-medium);
+        }
+
+        .vazio {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--brown-medium);
+            font-style: italic;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 420px) {
+            .resumo {
+                grid-template-columns: 1fr 1fr 1fr;
+                padding: 14px;
+            }
+            .resumo-item .value {
+                font-size: 18px;
+            }
+            .modal {
+                padding: 20px 16px;
+            }
+            .dashboard-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+            .tabs button {
+                font-size: 9px;
+                padding: 8px 2px;
+                min-width: 40px;
+            }
+            .salgado-item .salgado-edit input {
+                font-size: 11px;
+                padding: 4px 6px;
+                min-width: 40px;
+            }
+            .salgado-item .salgado-edit .input-nome {
+                min-width: 60px;
+            }
+        }
+
+        /* ===== RODAPÉ ===== */
+        .footer {
+            margin-top: 30px;
+            padding-top: 16px;
+            border-top: 2px solid var(--sand);
+            text-align: center;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Badge único no padrão do botão + Nova Venda */
+        .footer .badge-rodape {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--brown-medium);
+            color: #fff;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 50px;
+            box-shadow: 0 4px 12px rgba(139, 94, 60, 0.3);
+            transition: var(--transition);
+            cursor: default;
+            letter-spacing: 0.3px;
+            line-height: 1.4;
+            text-align: center;
+        }
+        .footer .badge-rodape:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 6px 20px rgba(139, 94, 60, 0.4);
+            background: #7a5233;
+        }
+        .footer .badge-rodape:active {
+            transform: scale(0.96);
+        }
+        .footer .badge-rodape .credit {
+            font-size: 13px;
+        }
+        .footer .badge-rodape .credit span {
+            font-weight: 700;
+        }
+        .footer .badge-rodape .version {
+            font-size: 12px;
+            opacity: 0.85;
+            font-weight: 500;
+        }
+        .footer .badge-rodape .separator {
+            opacity: 0.4;
+            margin: 2px 0;
+            font-size: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+
+        <!-- NOTIFICAÇÃO -->
+        <div id="notification" class="notification hidden"></div>
+
+        <!-- HEADER -->
+        <div class="header">
+            <h1>She<span>kinah</span></h1>
+            <span class="date" id="dataAtual"></span>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="active" data-tab="vendas">📊 Vendas</button>
+            <button data-tab="dashboard">📈 Dashboard</button>
+            <button data-tab="diario">📅 Diário</button>
+            <button data-tab="cliente">👤 Clientes</button>
+            <button data-tab="historico">📋 Histórico</button>
+            <button data-tab="salgados">🥧 Salgados</button>
+        </div>
+
+        <!-- ===== TAB DASHBOARD ===== -->
+        <div id="tabDashboard" class="hidden">
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="dash-icon">💰</div>
+                    <div class="dash-label">Faturamento Hoje</div>
+                    <div class="dash-value destaque" id="dashFaturamento">R$ 0</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="dash-icon">📦</div>
+                    <div class="dash-label">Bandejas Vendidas</div>
+                    <div class="dash-value" id="dashBandejas">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="dash-icon">👤</div>
+                    <div class="dash-label">Clientes Hoje</div>
+                    <div class="dash-value" id="dashClientes">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="dash-icon">⏳</div>
+                    <div class="dash-label">Pendências</div>
+                    <div class="dash-value vermelho" id="dashPendencias">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="dash-icon">📊</div>
+                    <div class="dash-label">Total de Vendas</div>
+                    <div class="dash-value" id="dashTotalVendas">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="dash-icon">📈</div>
+                    <div class="dash-label">Unidades</div>
+                    <div class="dash-value" id="dashUnidades">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TAB VENDAS ===== -->
+        <div id="tabVendas">
+            <div class="resumo" id="resumo">
+                <div class="resumo-item">
+                    <span class="label">Total</span>
+                    <span class="value" id="totalGeral">R$ 0</span>
+                </div>
+                <div class="resumo-item">
+                    <span class="label">Bandejas</span>
+                    <span class="value" id="totalBandejas">0</span>
+                </div>
+                <div class="resumo-item">
+                    <span class="label">À vista / Prazo</span>
+                    <span class="value" id="resumoVistaPrazo">0 / 0</span>
+                </div>
+            </div>
+
+            <button class="btn-nova" id="btnNovaVenda">➕ Nova Venda</button>
+
+            <div class="lista-salgados" id="listaSalgados"></div>
+
+            <button class="btn-perigo" id="btnZerarDia">🔄 Zerar vendas do dia</button>
+        </div>
+
+        <!-- ===== TAB DIÁRIO ===== -->
+        <div id="tabDiario" class="hidden">
+            <div class="filtros">
+                <input type="date" id="filtroDiarioData" />
+                <select id="filtroDiarioSalgado">
+                    <option value="todos">Todos salgados</option>
+                </select>
+            </div>
+            <div id="diarioContainer"></div>
+        </div>
+
+        <!-- ===== TAB CLIENTES ===== -->
+        <div id="tabCliente" class="hidden">
+            <div class="filtro-cliente">
+                <input type="text" id="filtroClienteNome" placeholder="🔍 Buscar cliente..." />
+            </div>
+            <div class="cliente-lista" id="clienteLista"></div>
+        </div>
+
+        <!-- ===== TAB HISTÓRICO ===== -->
+        <div id="tabHistorico" class="hidden">
+            <div class="filtros">
+                <select id="filtroSalgadoHist">
+                    <option value="todos">Todos os salgados</option>
+                </select>
+                <select id="filtroPagamentoHist">
+                    <option value="todos">Todos pagamentos</option>
+                    <option value="a_vista">À vista</option>
+                    <option value="a_prazo">Prazo</option>
+                </select>
+                <select id="filtroFormaHist">
+                    <option value="todos">Todas formas</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="Pix">Pix</option>
+                    <option value="Cartão">Cartão</option>
+                    <option value="Transferência">Transferência</option>
+                </select>
+                <input type="date" id="filtroDataHist" />
+            </div>
+            <div class="historico-lista" id="historicoLista"></div>
+        </div>
+
+        <!-- ===== TAB SALGADOS ===== -->
+        <div id="tabSalgados" class="hidden">
+            <button class="btn-secundario" id="btnNovoSalgado">➕ Cadastrar Novo Salgado</button>
+            <div class="salgados-lista" id="salgadosLista"></div>
+        </div>
+
+        <!-- ===== RODAPÉ ===== -->
+        <div class="footer">
+            <div class="badge-rodape">
+                <span class="credit">Desenvolvido por <span>Deh Januário</span></span>
+                <span class="separator">•</span>
+                <span class="version">v2.1</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL VENDA ===== -->
+    <div class="modal-overlay" id="modalVendaOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalVendaTitulo">🥧 Nova Venda</h2>
+                <button class="fechar" id="fecharModalVenda">&times;</button>
+            </div>
+
+            <label for="selectSalgado">Salgado</label>
+            <select id="selectSalgado"></select>
+
+            <label for="inputQuantidade">Quantidade de bandejas (50 unidades cada)</label>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <button id="qtdMenos" style="padding:8px 16px;border-radius:12px;border:2px solid var(--sand);background:var(--bg-input);font-size:20px;cursor:pointer;transition:var(--transition);">−</button>
+                <input type="number" id="inputQuantidade" value="1" min="1" step="1" style="text-align:center;flex:1;">
+                <button id="qtdMais" style="padding:8px 16px;border-radius:12px;border:2px solid var(--sand);background:var(--bg-input);font-size:20px;cursor:pointer;transition:var(--transition);">+</button>
+            </div>
+            <div style="font-size:12px;color:var(--brown-medium);margin-top:4px;text-align:center;">
+                Cada bandeja = 50 unidades
+            </div>
+
+            <label>Pagamento</label>
+            <div class="row-buttons" id="grupoPagamento">
+                <button class="btn-toggle active" data-valor="a_vista">💳 À vista</button>
+                <button class="btn-toggle" data-valor="a_prazo">📝 Prazo</button>
+            </div>
+
+            <label>Forma de pagamento</label>
+            <div class="row-buttons" id="grupoForma">
+                <button class="btn-toggle-forma active" data-valor="Dinheiro">Dinheiro</button>
+                <button class="btn-toggle-forma" data-valor="Pix">Pix</button>
+                <button class="btn-toggle-forma" data-valor="Cartão">Cartão</button>
+                <button class="btn-toggle-forma" data-valor="Transferência">Transfer.</button>
+            </div>
+
+            <label for="inputCliente">Cliente (opcional)</label>
+            <input type="text" id="inputCliente" placeholder="Nome do cliente" />
+
+            <label for="inputObservacao">Observação (opcional)</label>
+            <textarea id="inputObservacao" placeholder="Ex: cliente pediu sem cebola, entregar às 18h..."></textarea>
+
+            <div class="total-modal">
+                <span>Total</span>
+                <span id="totalModal">R$ 0,00</span>
+            </div>
+
+            <button class="btn-salvar" id="btnSalvarVenda">✔ Salvar Venda</button>
+        </div>
+    </div>
+
+    <!-- ===== MODAL NOVO SALGADO ===== -->
+    <div class="modal-overlay" id="modalSalgadoOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>🥧 Novo Salgado</h2>
+                <button class="fechar" id="fecharModalSalgado">&times;</button>
+            </div>
+
+            <label for="inputNomeSalgado">Nome do salgado</label>
+            <input type="text" id="inputNomeSalgado" placeholder="Ex: Empadinha" />
+
+            <label for="inputValorSalgado">Valor por bandeja (R$)</label>
+            <input type="number" id="inputValorSalgado" placeholder="50,00" step="0.01" min="0.01" />
+
+            <label for="inputEstoqueSalgado">Quantidade de bandejas em estoque</label>
+            <input type="number" id="inputEstoqueSalgado" placeholder="10" min="0" value="10" />
+
+            <button class="btn-salvar" id="btnSalvarSalgado">➕ Cadastrar Salgado</button>
+        </div>
+    </div>
+
+    <script>
+        // ================================================================
+        //  DADOS INICIAIS
+        // ================================================================
+        let salgados = [
+            { id: 1, nome: 'Coxinha', valor: 50.00, estoque: 10 },
+            { id: 2, nome: 'Bolinha de Queijo', valor: 45.00, estoque: 8 },
+            { id: 3, nome: 'Enroladinho de Salsicha', valor: 55.00, estoque: 7 },
+            { id: 4, nome: 'Pastel de Forno', valor: 40.00, estoque: 6 },
+            { id: 5, nome: 'Kibe', valor: 48.00, estoque: 5 },
+            { id: 6, nome: 'Esfiha de Carne', valor: 52.00, estoque: 4 },
+        ];
+        let nextSalgadoId = 7;
+
+        let vendas = [];
+        let nextVendaId = 1;
+
+        const BANDEJA_UNIDADES = 50;
+
+        // ================================================================
+        //  REFERÊNCIAS DOM
+        // ================================================================
+        const $ = (id) => document.getElementById(id);
+
+        // Tabs
+        const tabs = document.querySelectorAll('.tabs button');
+        const tabVendas = $('tabVendas');
+        const tabDashboard = $('tabDashboard');
+        const tabDiario = $('tabDiario');
+        const tabCliente = $('tabCliente');
+        const tabHistorico = $('tabHistorico');
+        const tabSalgados = $('tabSalgados');
+
+        // Vendas
+        const listaEl = $('listaSalgados');
+        const totalGeralEl = $('totalGeral');
+        const totalBandejasEl = $('totalBandejas');
+        const resumoVistaPrazoEl = $('resumoVistaPrazo');
+        const dataAtualEl = $('dataAtual');
+
+        // Modal Venda
+        const modalVendaOverlay = $('modalVendaOverlay');
+        const modalVendaTitulo = $('modalVendaTitulo');
+        const selectSalgado = $('selectSalgado');
+        const inputQtd = $('inputQuantidade');
+        const grupoPagamento = $('grupoPagamento');
+        const grupoForma = $('grupoForma');
+        const inputCliente = $('inputCliente');
+        const inputObservacao = $('inputObservacao');
+        const totalModalEl = $('totalModal');
+        const btnSalvarVenda = $('btnSalvarVenda');
+
+        // Modal Salgado
+        const modalSalgadoOverlay = $('modalSalgadoOverlay');
+        const inputNomeSalgado = $('inputNomeSalgado');
+        const inputValorSalgado = $('inputValorSalgado');
+        const inputEstoqueSalgado = $('inputEstoqueSalgado');
+        const btnSalvarSalgado = $('btnSalvarSalgado');
+
+        // Gerenciamento de Salgados
+        const salgadosLista = $('salgadosLista');
+
+        // Histórico
+        const historicoLista = $('historicoLista');
+        const filtroSalgadoHist = $('filtroSalgadoHist');
+        const filtroPagamentoHist = $('filtroPagamentoHist');
+        const filtroFormaHist = $('filtroFormaHist');
+        const filtroDataHist = $('filtroDataHist');
+
+        // Diário
+        const diarioContainer = $('diarioContainer');
+        const filtroDiarioData = $('filtroDiarioData');
+        const filtroDiarioSalgado = $('filtroDiarioSalgado');
+
+        // Cliente
+        const clienteLista = $('clienteLista');
+        const filtroClienteNome = $('filtroClienteNome');
+
+        // Dashboard
+        const dashFaturamento = $('dashFaturamento');
+        const dashBandejas = $('dashBandejas');
+        const dashClientes = $('dashClientes');
+        const dashPendencias = $('dashPendencias');
+        const dashTotalVendas = $('dashTotalVendas');
+        const dashUnidades = $('dashUnidades');
+
+        // Notificação
+        const notification = $('notification');
+        let notifTimeout = null;
+
+        // ================================================================
+        //  NOTIFICAÇÕES
+        // ================================================================
+        function mostrarNotificacao(mensagem, tipo = 'success') {
+            notification.textContent = mensagem;
+            notification.className = 'notification ' + tipo;
+            notification.classList.remove('hidden');
+
+            if (notifTimeout) clearTimeout(notifTimeout);
+            notifTimeout = setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 3000);
+
+            if (navigator.vibrate) {
+                navigator.vibrate(30);
+            }
+        }
+
+        // ================================================================
+        //  DATA ATUAL
+        // ================================================================
+        function atualizarData() {
+            const now = new Date();
+            const d = String(now.getDate()).padStart(2, '0');
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const y = now.getFullYear();
+            dataAtualEl.textContent = `${d}/${m}/${y}`;
+        }
+        atualizarData();
+
+        // ================================================================
+        //  FUNÇÕES AUXILIARES
+        // ================================================================
+        function getSalgadoPorId(id) {
+            return salgados.find(s => s.id === id);
+        }
+
+        function getVendaPorId(id) {
+            return vendas.find(v => v.id === id);
+        }
+
+        function getDataHoje() {
+            return new Date().toDateString();
+        }
+
+        function formatarData(dataISO) {
+            const d = new Date(dataISO);
+            return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        }
+
+        function formatarDataSimples(dataISO) {
+            const d = new Date(dataISO);
+            return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+        }
+
+        function getDiaSemana(dataISO) {
+            const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+            return dias[new Date(dataISO).getDay()];
+        }
+
+        function getVendasHoje() {
+            const hoje = getDataHoje();
+            return vendas.filter(v => new Date(v.data).toDateString() === hoje);
+        }
+
+        function getVendasPendentes() {
+            return vendas.filter(v => v.tipoPagamento === 'a_prazo' && !v.pago);
+        }
+
+        // ================================================================
+        //  PERSISTÊNCIA
+        // ================================================================
+        function salvarDados() {
+            try {
+                localStorage.setItem('shekinah_salgados', JSON.stringify(salgados));
+                localStorage.setItem('shekinah_vendas', JSON.stringify(vendas));
+                localStorage.setItem('shekinah_nextSalgadoId', String(nextSalgadoId));
+                localStorage.setItem('shekinah_nextVendaId', String(nextVendaId));
+            } catch (e) {}
+        }
+
+        function carregarDados() {
+            try {
+                const s = localStorage.getItem('shekinah_salgados');
+                if (s) {
+                    const parsed = JSON.parse(s);
+                    if (parsed.length > 0) salgados = parsed;
+                    const maxId = salgados.reduce((max, item) => Math.max(max, item.id), 0);
+                    nextSalgadoId = maxId + 1;
+                }
+                const v = localStorage.getItem('shekinah_vendas');
+                if (v) {
+                    const parsed = JSON.parse(v);
+                    vendas = parsed;
+                    if (vendas.length > 0) {
+                        const maxId = vendas.reduce((max, item) => Math.max(max, item.id || 0), 0);
+                        nextVendaId = maxId + 1;
+                    }
+                }
+                const ns = localStorage.getItem('shekinah_nextSalgadoId');
+                if (ns) nextSalgadoId = parseInt(ns);
+                const nv = localStorage.getItem('shekinah_nextVendaId');
+                if (nv) nextVendaId = parseInt(nv);
+            } catch (e) {}
+        }
+
+        // ================================================================
+        //  RENDER - VENDAS
+        // ================================================================
+        function calcularResumo() {
+            const vendasHoje = getVendasHoje();
+            let total = 0,
+                bandejas = 0,
+                vista = 0,
+                prazo = 0;
+            vendasHoje.forEach(v => {
+                const s = getSalgadoPorId(v.salgadoId);
+                if (!s) return;
+                total += v.qtd * s.valor;
+                bandejas += v.qtd;
+                if (v.tipoPagamento === 'a_vista') vista += v.qtd;
+                else prazo += v.qtd;
+            });
+            return { total, bandejas, vista, prazo };
+        }
+
+        function renderizarVendas() {
+            const vendasHoje = getVendasHoje();
+            const resumo = calcularResumo();
+            totalGeralEl.textContent = `R$ ${resumo.total.toFixed(2)}`;
+            totalBandejasEl.textContent = resumo.bandejas;
+            resumoVistaPrazoEl.textContent = `${resumo.vista} / ${resumo.prazo}`;
+
+            const mapa = new Map();
+            vendasHoje.forEach(v => {
+                const s = getSalgadoPorId(v.salgadoId);
+                if (!s) return;
+                if (!mapa.has(s.id)) {
+                    mapa.set(s.id, { ...s, qtdTotal: 0, totalVendas: 0, vistaQtd: 0, prazoQtd: 0 });
+                }
+                const item = mapa.get(s.id);
+                item.qtdTotal += v.qtd;
+                item.totalVendas += v.qtd * s.valor;
+                if (v.tipoPagamento === 'a_vista') item.vistaQtd += v.qtd;
+                else item.prazoQtd += v.qtd;
+            });
+
+            const array = Array.from(mapa.values());
+
+            if (array.length === 0) {
+                listaEl.innerHTML = `<div class="vazio">🌰 Nenhuma venda registrada hoje.<br>Clique em "Nova Venda" para começar!</div>`;
+                return;
+            }
+
+            listaEl.innerHTML = array.map(item => {
+                const estoqueBaixo = item.estoque !== undefined && item.estoque <= 2;
+                const unidades = item.qtdTotal * BANDEJA_UNIDADES;
+                return `
+                    <div class="card-salgado">
+                        <div class="topo">
+                            <div class="nome">${item.nome}</div>
+                            <div>
+                                <span class="estoque ${estoqueBaixo ? 'baixo' : ''}">
+                                    📦 ${item.estoque !== undefined ? item.estoque : '∞'} bandejas
+                                </span>
+                            </div>
+                        </div>
+                        <div class="detalhe">
+                            R$ ${item.valor.toFixed(2)}/bandeja &nbsp;·&nbsp; 
+                            <span>${item.vistaQtd}</span> à vista / <span>${item.prazoQtd}</span> prazo
+                        </div>
+                        <div class="rodape">
+                            <div class="qtd">
+                                ${item.qtdTotal} <small>bandejas</small>
+                                <span class="bandeja">(${unidades} un)</span>
+                            </div>
+                            <div class="valor">R$ ${item.totalVendas.toFixed(2)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            salvarDados();
+        }
+
+        // ================================================================
+        //  RENDER - DASHBOARD
+        // ================================================================
+        function renderizarDashboard() {
+            const vendasHoje = getVendasHoje();
+            const pendencias = getVendasPendentes();
+
+            let totalHoje = 0,
+                bandejasHoje = 0,
+                unidadesHoje = 0;
+            const clientesHoje = new Set();
+
+            vendasHoje.forEach(v => {
+                const s = getSalgadoPorId(v.salgadoId);
+                if (s) {
+                    totalHoje += v.qtd * s.valor;
+                    bandejasHoje += v.qtd;
+                    unidadesHoje += v.qtd * BANDEJA_UNIDADES;
+                }
+                if (v.cliente) clientesHoje.add(v.cliente.trim());
+            });
+
+            dashFaturamento.textContent = `R$ ${totalHoje.toFixed(2)}`;
+            dashBandejas.textContent = bandejasHoje;
+            dashClientes.textContent = clientesHoje.size;
+            dashPendencias.textContent = pendencias.length;
+            dashTotalVendas.textContent = vendasHoje.length;
+            dashUnidades.textContent = unidadesHoje;
+        }
+
+        // ================================================================
+        //  RENDER - HISTÓRICO
+        // ================================================================
+        function renderizarHistorico() {
+            const salgadoAtual = filtroSalgadoHist.value;
+            filtroSalgadoHist.innerHTML = '<option value="todos">Todos os salgados</option>' +
+                salgados.map(s => `<option value="${s.id}">${s.nome}</option>`).join('');
+            filtroSalgadoHist.value = salgadoAtual;
+
+            let filtradas = [...vendas];
+            const salgadoId = parseInt(filtroSalgadoHist.value);
+            if (salgadoId && !isNaN(salgadoId)) {
+                filtradas = filtradas.filter(v => v.salgadoId === salgadoId);
+            }
+            if (filtroPagamentoHist.value !== 'todos') {
+                filtradas = filtradas.filter(v => v.tipoPagamento === filtroPagamentoHist.value);
+            }
+            if (filtroFormaHist.value !== 'todos') {
+                filtradas = filtradas.filter(v => v.formaPagamento === filtroFormaHist.value);
+            }
+            if (filtroDataHist.value) {
+                const dataFiltro = new Date(filtroDataHist.value).toDateString();
+                filtradas = filtradas.filter(v => new Date(v.data).toDateString() === dataFiltro);
+            }
+
+            if (filtradas.length === 0) {
+                historicoLista.innerHTML = `<div class="vazio">📭 Nenhuma venda encontrada com esses filtros.</div>`;
+                return;
+            }
+
+            historicoLista.innerHTML = filtradas.slice().reverse().map(v => {
+                const s = getSalgadoPorId(v.salgadoId);
+                if (!s) return '';
+
+                let badge;
+                if (v.tipoPagamento === 'a_vista') {
+                    badge = '<span class="badge badge-vista">À vista</span>';
+                } else {
+                    badge = v.pago ?
+                        '<span class="badge badge-pago">✅ Pago</span>' :
+                        '<span class="badge badge-pendente">⏳ Pendente</span>';
+                }
+
+                const unidades = v.qtd * BANDEJA_UNIDADES;
+
+                return `
+                    <div class="item-historico">
+                        <div class="info-hist">
+                            <div class="nome-hist">${s.nome} × ${v.qtd} bandejas (${unidades} un)</div>
+                            <div class="detalhe-hist">
+                                ${formatarData(v.data)}
+                                ${badge}
+                                ${v.cliente ? `· 👤 ${v.cliente}` : ''}
+                                · ${v.formaPagamento}
+                                ${v.observacao ? `· 📝 ${v.observacao}` : ''}
+                            </div>
+                        </div>
+                        <div class="total-hist">R$ ${(v.qtd * s.valor).toFixed(2)}</div>
+                        <div style="display:flex;gap:4px;align-items:center;">
+                            ${v.tipoPagamento === 'a_prazo' && !v.pago ? `<button class="btn-pagar" onclick="marcarComoPago(${v.id})">Pagar</button>` : ''}
+                            <button class="btn-excluir-hist" onclick="excluirVenda(${v.id})">✕</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ================================================================
+        //  MARCAR COMO PAGO
+        // ================================================================
+        window.marcarComoPago = function(id) {
+            const venda = getVendaPorId(id);
+            if (!venda) return;
+            venda.pago = true;
+            salvarDados();
+            renderizarTudo();
+            mostrarNotificacao('✅ Venda marcada como paga!', 'success');
+        };
+
+        // ================================================================
+        //  EXCLUIR VENDA
+        // ================================================================
+        window.excluirVenda = function(id) {
+            if (!confirm('Excluir esta venda?')) return;
+            vendas = vendas.filter(v => v.id !== id);
+            salvarDados();
+            renderizarTudo();
+            mostrarNotificacao('🗑️ Venda excluída', 'warning');
+        };
+
+        // ================================================================
+        //  RENDER - DIÁRIO
+        // ================================================================
+        function renderizarDiario() {
+            const salgadoAtual = filtroDiarioSalgado.value;
+            filtroDiarioSalgado.innerHTML = '<option value="todos">Todos salgados</option>' +
+                salgados.map(s => `<option value="${s.id}">${s.nome}</option>`).join('');
+            filtroDiarioSalgado.value = salgadoAtual;
+
+            let filtradas = [...vendas];
+            const salgadoId = parseInt(filtroDiarioSalgado.value);
+            if (salgadoId && !isNaN(salgadoId)) {
+                filtradas = filtradas.filter(v => v.salgadoId === salgadoId);
+            }
+            if (filtroDiarioData.value) {
+                const dataFiltro = new Date(filtroDiarioData.value).toDateString();
+                filtradas = filtradas.filter(v => new Date(v.data).toDateString() === dataFiltro);
+            }
+
+            if (filtradas.length === 0) {
+                diarioContainer.innerHTML = `<div class="vazio">📅 Nenhuma venda neste dia.</div>`;
+                return;
+            }
+
+            const dias = new Map();
+            filtradas.forEach(v => {
+                const dataKey = new Date(v.data).toDateString();
+                if (!dias.has(dataKey)) {
+                    dias.set(dataKey, { data: v.data, vendas: [], total: 0, bandejas: 0 });
+                }
+                const dia = dias.get(dataKey);
+                dia.vendas.push(v);
+                const s = getSalgadoPorId(v.salgadoId);
+                if (s) {
+                    dia.total += v.qtd * s.valor;
+                    dia.bandejas += v.qtd;
+                }
+            });
+
+            const diasArray = Array.from(dias.values()).sort((a, b) => new Date(b.data) - new Date(a.data));
+
+            diarioContainer.innerHTML = diasArray.map(dia => {
+                const mapa = new Map();
+                dia.vendas.forEach(v => {
+                    const s = getSalgadoPorId(v.salgadoId);
+                    if (!s) return;
+                    if (!mapa.has(s.id)) {
+                        mapa.set(s.id, { nome: s.nome, qtd: 0, total: 0 });
+                    }
+                    const item = mapa.get(s.id);
+                    item.qtd += v.qtd;
+                    item.total += v.qtd * s.valor;
+                });
+
+                const items = Array.from(mapa.values());
+                return `
+                    <div class="diario-dia">
+                        <div class="diario-header">
+                            <span class="diario-data">📅 ${formatarDataSimples(dia.data)} (${getDiaSemana(dia.data)})</span>
+                            <span class="diario-total">R$ ${dia.total.toFixed(2)}</span>
+                        </div>
+                        <div class="diario-items">
+                            ${items.map(item => `
+                                <div class="diario-item">
+                                    <span class="diario-nome">${item.nome}</span>
+                                    <span class="diario-qtd">${item.qtd} bandejas · R$ ${item.total.toFixed(2)}</span>
+                                </div>
+                            `).join('')}
+                            <div class="diario-item" style="font-weight:700;border-top:2px solid var(--sand);padding-top:6px;margin-top:4px;">
+                                <span>Total do dia</span>
+                                <span>${dia.vendas.length} vendas · ${dia.bandejas} bandejas · R$ ${dia.total.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ================================================================
+        //  RENDER - CLIENTES (COM BOTÕES PAGAR/PENDENTE)
+        // ================================================================
+        function renderizarClientes() {
+            const busca = filtroClienteNome.value.trim().toLowerCase();
+
+            let vendasComCliente = vendas.filter(v => v.cliente && v.cliente.trim() !== '');
+
+            if (busca) {
+                vendasComCliente = vendasComCliente.filter(v =>
+                    v.cliente.toLowerCase().includes(busca)
+                );
+            }
+
+            if (vendasComCliente.length === 0) {
+                clienteLista.innerHTML = `<div class="vazio">👤 Nenhum cliente encontrado.</div>`;
+                return;
+            }
+
+            const clientes = new Map();
+            vendasComCliente.forEach(v => {
+                const nome = v.cliente.trim();
+                if (!clientes.has(nome)) {
+                    clientes.set(nome, { nome, vendas: [], total: 0, totalPendente: 0, vendasPendentes: [] });
+                }
+                const c = clientes.get(nome);
+                c.vendas.push(v);
+                const s = getSalgadoPorId(v.salgadoId);
+                if (s) {
+                    const valor = v.qtd * s.valor;
+                    c.total += valor;
+                    if (v.tipoPagamento === 'a_prazo' && !v.pago) {
+                        c.totalPendente += valor;
+                        c.vendasPendentes.push(v.id);
+                    }
+                }
+            });
+
+            const clientesArray = Array.from(clientes.values()).sort((a, b) => b.total - a.total);
+
+            clienteLista.innerHTML = clientesArray.map(c => {
+                const temPendencia = c.totalPendente > 0;
+                const todasPagas = c.vendas.every(v => v.tipoPagamento === 'a_vista' || v.pago);
+
+                return `
+                    <div class="cliente-item ${temPendencia ? 'devedor' : ''}">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+                            <span class="cliente-nome">👤 ${c.nome}</span>
+                            <span class="cliente-total">R$ ${c.total.toFixed(2)}</span>
+                        </div>
+                        <div class="cliente-detalhes">
+                            ${c.vendas.length} compra(s) · 
+                            ${c.vendas.filter(v => v.tipoPagamento === 'a_prazo').length} a prazo
+                            ${temPendencia ? `· ⏳ R$ ${c.totalPendente.toFixed(2)} pendente` : '· ✅ Tudo pago'}
+                        </div>
+                        ${temPendencia ? `<div class="cliente-pendencia">⏳ Pendência: R$ ${c.totalPendente.toFixed(2)}</div>` : ''}
+                        <div class="cliente-acoes">
+                            ${temPendencia ? `
+                                <button class="btn-pagar-cliente" onclick="marcarTodasPendentesComoPago('${c.nome}')">
+                                    ✅ Marcar todas como pagas
+                                </button>
+                            ` : `
+                                <button class="btn-pendente-cliente" onclick="marcarTodasComoPendente('${c.nome}')">
+                                    ⏳ Marcar todas como pendente
+                                </button>
+                            `}
+                        </div>
+                        <div class="cliente-vendas">
+                            ${c.vendas.slice(0, 5).map(v => {
+                                const s = getSalgadoPorId(v.salgadoId);
+                                const pendente = v.tipoPagamento === 'a_prazo' && !v.pago;
+                                const pago = v.tipoPagamento === 'a_vista' || v.pago;
+                                let classe = '';
+                                if (pendente) classe = 'pendente';
+                                else if (pago) classe = 'pago';
+                                return s ? `<span class="venda-mini ${classe}">${s.nome} ×${v.qtd} band</span>` : '';
+                            }).join('')}
+                            ${c.vendas.length > 5 ? `<span class="venda-mini">+${c.vendas.length - 5} mais</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ================================================================
+        //  CLIENTE - MARCAR TODAS COMO PAGAS
+        // ================================================================
+        window.marcarTodasPendentesComoPago = function(nomeCliente) {
+            const vendasCliente = vendas.filter(v =>
+                v.cliente && v.cliente.trim() === nomeCliente &&
+                v.tipoPagamento === 'a_prazo' && !v.pago
+            );
+
+            if (vendasCliente.length === 0) {
+                mostrarNotificacao('Nenhuma pendência para este cliente.', 'warning');
+                return;
+            }
+
+            if (!confirm(`Marcar todas as ${vendasCliente.length} pendência(s) de ${nomeCliente} como pagas?`)) return;
+
+            vendasCliente.forEach(v => v.pago = true);
+            salvarDados();
+            renderizarTudo();
+            mostrarNotificacao(`✅ Todas as pendências de ${nomeCliente} foram pagas!`, 'success');
+        };
+
+        // ================================================================
+        //  CLIENTE - MARCAR TODAS COMO PENDENTE
+        // ================================================================
+        window.marcarTodasComoPendente = function(nomeCliente) {
+            const vendasCliente = vendas.filter(v =>
+                v.cliente && v.cliente.trim() === nomeCliente &&
+                v.tipoPagamento === 'a_prazo' && v.pago
+            );
+
+            if (vendasCliente.length === 0) {
+                mostrarNotificacao('Nenhuma venda paga para marcar como pendente.', 'warning');
+                return;
+            }
+
+            if (!confirm(`Marcar todas as ${vendasCliente.length} venda(s) de ${nomeCliente} como pendente?`)) return;
+
+            vendasCliente.forEach(v => v.pago = false);
+            salvarDados();
+            renderizarTudo();
+            mostrarNotificacao(`⏳ Vendas de ${nomeCliente} marcadas como pendente.`, 'warning');
+        };
+
+        // ================================================================
+        //  RENDER - GERENCIAMENTO DE SALGADOS
+        // ================================================================
+        let editandoSalgadoId = null;
+
+        function renderizarSalgados() {
+            if (salgados.length === 0) {
+                salgadosLista.innerHTML = `<div class="vazio">🥧 Nenhum salgado cadastrado.<br>Clique em "Cadastrar Novo Salgado" para começar!</div>`;
+                return;
+            }
+
+            salgadosLista.innerHTML = salgados.map(s => {
+                const editando = editandoSalgadoId === s.id;
+                return `
+                    <div class="salgado-item">
+                        ${editando ? `
+                            <div class="salgado-edit">
+                                <input class="input-nome" type="text" value="${s.nome}" id="editNome_${s.id}" />
+                                <input class="input-valor" type="number" step="0.01" min="0.01" value="${s.valor}" id="editValor_${s.id}" />
+                                <input class="input-estoque" type="number" min="0" value="${s.estoque}" id="editEstoque_${s.id}" />
+                                <button class="btn-salvar-pequeno" onclick="salvarEdicaoSalgado(${s.id})">💾</button>
+                                <button class="btn-salvar-pequeno" style="background:var(--danger);" onclick="cancelarEdicaoSalgado()">✕</button>
+                            </div>
+                        ` : `
+                            <div class="salgado-info">
+                                <div class="salgado-nome">${s.nome}</div>
+                                <div class="salgado-detalhes">
+                                    R$ <span>${s.valor.toFixed(2)}</span>/bandeja · 
+                                    Estoque: <span>${s.estoque}</span> bandejas
+                                    (${s.estoque * BANDEJA_UNIDADES} un)
+                                </div>
+                            </div>
+                            <div class="salgado-acoes">
+                                <button class="btn-editar-salgado" onclick="iniciarEdicaoSalgado(${s.id})" title="Editar">✏️</button>
+                                <button class="btn-excluir-salgado" onclick="excluirSalgado(${s.id})" title="Excluir">🗑️</button>
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.iniciarEdicaoSalgado = function(id) {
+            editandoSalgadoId = id;
+            renderizarSalgados();
+        };
+
+        window.cancelarEdicaoSalgado = function() {
+            editandoSalgadoId = null;
+            renderizarSalgados();
+        };
+
+        window.salvarEdicaoSalgado = function(id) {
+            const s = getSalgadoPorId(id);
+            if (!s) return;
+
+            const nomeInput = document.getElementById(`editNome_${id}`);
+            const valorInput = document.getElementById(`editValor_${id}`);
+            const estoqueInput = document.getElementById(`editEstoque_${id}`);
+
+            const nome = nomeInput ? nomeInput.value.trim() : s.nome;
+            const valor = valorInput ? parseFloat(valorInput.value) : s.valor;
+            const estoque = estoqueInput ? parseInt(estoqueInput.value) || 0 : s.estoque;
+
+            if (!nome) {
+                mostrarNotificacao('Digite o nome do salgado.', 'error');
+                return;
+            }
+            if (isNaN(valor) || valor <= 0) {
+                mostrarNotificacao('Digite um valor válido.', 'error');
+                return;
+            }
+
+            s.nome = nome;
+            s.valor = valor;
+            s.estoque = estoque;
+
+            editandoSalgadoId = null;
+            salvarDados();
+            renderizarTudo();
+            mostrarNotificacao(`✅ Salgado "${nome}" atualizado!`, 'success');
+        };
+
+        window.excluirSalgado = function(id) {
+            const s = getSalgadoPorId(id);
+            if (!s) return;
+
+            const vendasDoSalgado = vendas.filter(v => v.salgadoId === id);
+            let msg = `⚠️ Tem certeza que quer excluir "${s.nome}"?`;
+            if (vendasDoSalgado.length > 0) {
+                msg += `\n\n📊 Este salgado tem ${vendasDoSalgado.length} venda(s) registrada(s). Elas serão mantidas no histórico, mas o salgado será removido do cadastro.`;
+            }
+
+            if (!confirm(msg)) return;
+
+            salgados = salgados.filter(item => item.id !== id);
+            if (editandoSalgadoId === id) editandoSalgadoId = null;
+            salvarDados();
+            renderizarTudo();
+            mostrarNotificacao(`🗑️ Salgado "${s.nome}" excluído!`, 'warning');
+        };
+
+        // ================================================================
+        //  MODAL - VENDA
+        // ================================================================
+        function abrirModalVenda(editando = false) {
+            selectSalgado.innerHTML = salgados.map(s =>
+                `<option value="${s.id}">${s.nome} - R$ ${s.valor.toFixed(2)}/bandeja (📦 ${s.estoque} bandejas)</option>`
+            ).join('');
+
+            if (!editando) {
+                modalVendaTitulo.textContent = '🥧 Nova Venda';
+                inputQtd.value = 1;
+                inputCliente.value = '';
+                inputObservacao.value = '';
+                document.querySelectorAll('#grupoPagamento .btn-toggle').forEach(b => b.classList.remove('active'));
+                document.querySelector('#grupoPagamento .btn-toggle[data-valor="a_vista"]').classList.add('active');
+                document.querySelectorAll('#grupoForma .btn-toggle-forma').forEach(b => b.classList.remove('active'));
+                document.querySelector('#grupoForma .btn-toggle-forma[data-valor="Dinheiro"]').classList.add('active');
+                delete btnSalvarVenda.dataset.editando;
+            }
+
+            atualizarTotalModal();
+            modalVendaOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function fecharModalVenda() {
+            modalVendaOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+            delete btnSalvarVenda.dataset.editando;
+        }
+
+        // ================================================================
+        //  MODAL - SALGADO
+        // ================================================================
+        function abrirModalSalgado() {
+            inputNomeSalgado.value = '';
+            inputValorSalgado.value = '';
+            inputEstoqueSalgado.value = '10';
+            modalSalgadoOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function fecharModalSalgado() {
+            modalSalgadoOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ================================================================
+        //  EVENTOS - MODAL VENDA
+        // ================================================================
+        document.querySelectorAll('#grupoPagamento .btn-toggle').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('#grupoPagamento .btn-toggle').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        document.querySelectorAll('#grupoForma .btn-toggle-forma').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('#grupoForma .btn-toggle-forma').forEach(b => b.classList.remove(
+                'active'));
+                this.classList.add('active');
+            });
+        });
+
+        $('qtdMenos').addEventListener('click', () => {
+            let v = parseInt(inputQtd.value) || 1;
+            if (v > 1) inputQtd.value = v - 1;
+            atualizarTotalModal();
+        });
+        $('qtdMais').addEventListener('click', () => {
+            let v = parseInt(inputQtd.value) || 1;
+            inputQtd.value = v + 1;
+            atualizarTotalModal();
+        });
+        inputQtd.addEventListener('change', atualizarTotalModal);
+        selectSalgado.addEventListener('change', atualizarTotalModal);
+
+        function atualizarTotalModal() {
+            const id = parseInt(selectSalgado.value);
+            const s = getSalgadoPorId(id);
+            if (!s) return;
+            const qtd = parseInt(inputQtd.value) || 0;
+            totalModalEl.textContent = `R$ ${(qtd * s.valor).toFixed(2)}`;
+        }
+
+        btnSalvarVenda.addEventListener('click', function() {
+            const salgadoId = parseInt(selectSalgado.value);
+            const s = getSalgadoPorId(salgadoId);
+            if (!s) return;
+
+            const qtd = parseInt(inputQtd.value) || 0;
+            if (qtd < 1) {
+                mostrarNotificacao('Informe uma quantidade válida.', 'error');
+                return;
+            }
+
+            if (s.estoque !== undefined && s.estoque < qtd) {
+                mostrarNotificacao(`⚠️ Estoque insuficiente! Tem apenas ${s.estoque} bandejas.`, 'error');
+                return;
+            }
+
+            const tipoBtn = document.querySelector('#grupoPagamento .btn-toggle.active');
+            const tipoPagamento = tipoBtn ? tipoBtn.dataset.valor : 'a_vista';
+            const formaBtn = document.querySelector('#grupoForma .btn-toggle-forma.active');
+            const formaPagamento = formaBtn ? formaBtn.dataset.valor : 'Dinheiro';
+            const cliente = inputCliente.value.trim() || '';
+            const observacao = inputObservacao.value.trim() || '';
+
+            const editandoId = parseInt(this.dataset.editando);
+            if (editandoId) {
+                const index = vendas.findIndex(v => v.id === editandoId);
+                if (index !== -1) {
+                    const vendaAntiga = vendas[index];
+                    const sAntigo = getSalgadoPorId(vendaAntiga.salgadoId);
+                    if (sAntigo && sAntigo.estoque !== undefined) {
+                        sAntigo.estoque += vendaAntiga.qtd;
+                    }
+
+                    vendas[index] = {
+                        ...vendas[index],
+                        salgadoId,
+                        qtd,
+                        valorUnit: s.valor,
+                        total: qtd * s.valor,
+                        tipoPagamento,
+                        formaPagamento,
+                        cliente,
+                        observacao,
+                        pago: tipoPagamento === 'a_vista'
+                    };
+
+                    if (s.estoque !== undefined) {
+                        s.estoque -= qtd;
+                    }
+                }
+            } else {
+                vendas.push({
+                    id: nextVendaId++,
+                    salgadoId,
+                    qtd,
+                    valorUnit: s.valor,
+                    total: qtd * s.valor,
+                    tipoPagamento,
+                    formaPagamento,
+                    cliente,
+                    observacao,
+                    pago: tipoPagamento === 'a_vista',
+                    data: new Date().toISOString()
+                });
+
+                if (s.estoque !== undefined) {
+                    s.estoque -= qtd;
+                }
+            }
+
+            fecharModalVenda();
+            salvarDados();
+            renderizarTudo();
+            mostrarNotificacao('✅ Venda salva com sucesso!', 'success');
+        });
+
+        // ================================================================
+        //  EVENTOS - MODAL SALGADO
+        // ================================================================
+        btnSalvarSalgado.addEventListener('click', function() {
+            const nome = inputNomeSalgado.value.trim();
+            const valor = parseFloat(inputValorSalgado.value);
+            const estoque = parseInt(inputEstoqueSalgado.value) || 0;
+
+            if (!nome) {
+                mostrarNotificacao('Digite o nome do salgado.', 'error');
+                return;
+            }
+            if (isNaN(valor) || valor <= 0) {
+                mostrarNotificacao('Digite um valor válido.', 'error');
+                return;
+            }
+
+            salgados.push({
+                id: nextSalgadoId++,
+                nome,
+                valor,
+                estoque
+            });
+
+            fecharModalSalgado();
+            salvarDados();
+            renderizarTudo();
+            mostrarNotificacao(`✅ Salgado "${nome}" cadastrado!`, 'success');
+        });
+
+        // ================================================================
+        //  EVENTOS - TABS
+        // ================================================================
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+
+                const target = this.dataset.tab;
+                tabVendas.classList.add('hidden');
+                tabDashboard.classList.add('hidden');
+                tabDiario.classList.add('hidden');
+                tabCliente.classList.add('hidden');
+                tabHistorico.classList.add('hidden');
+                tabSalgados.classList.add('hidden');
+
+                if (target === 'vendas') {
+                    tabVendas.classList.remove('hidden');
+                    renderizarVendas();
+                } else if (target === 'dashboard') {
+                    tabDashboard.classList.remove('hidden');
+                    renderizarDashboard();
+                } else if (target === 'diario') {
+                    tabDiario.classList.remove('hidden');
+                    const hoje = new Date().toISOString().split('T')[0];
+                    filtroDiarioData.value = hoje;
+                    renderizarDiario();
+                } else if (target === 'cliente') {
+                    tabCliente.classList.remove('hidden');
+                    renderizarClientes();
+                } else if (target === 'historico') {
+                    tabHistorico.classList.remove('hidden');
+                    renderizarHistorico();
+                } else if (target === 'salgados') {
+                    tabSalgados.classList.remove('hidden');
+                    renderizarSalgados();
+                }
+            });
+        });
+
+        // ================================================================
+        //  EVENTOS - BOTÕES
+        // ================================================================
+        $('btnNovaVenda').addEventListener('click', () => abrirModalVenda(false));
+        $('fecharModalVenda').addEventListener('click', fecharModalVenda);
+        modalVendaOverlay.addEventListener('click', function(e) {
+            if (e.target === this) fecharModalVenda();
+        });
+
+        $('btnNovoSalgado').addEventListener('click', abrirModalSalgado);
+        $('fecharModalSalgado').addEventListener('click', fecharModalSalgado);
+        modalSalgadoOverlay.addEventListener('click', function(e) {
+            if (e.target === this) fecharModalSalgado();
+        });
+
+        $('btnZerarDia').addEventListener('click', function() {
+            const vendasHoje = getVendasHoje();
+            if (vendasHoje.length === 0) {
+                mostrarNotificacao('Já não há vendas registradas hoje.', 'warning');
+                return;
+            }
+            if (confirm('⚠️ Tem certeza que deseja zerar TODAS as vendas do dia?')) {
+                const hoje = getDataHoje();
+                vendasHoje.forEach(v => {
+                    const s = getSalgadoPorId(v.salgadoId);
+                    if (s && s.estoque !== undefined) {
+                        s.estoque += v.qtd;
+                    }
+                });
+                vendas = vendas.filter(v => new Date(v.data).toDateString() !== hoje);
+                salvarDados();
+                renderizarTudo();
+                mostrarNotificacao('🔄 Vendas do dia zeradas.', 'warning');
+            }
+        });
+
+        // ================================================================
+        //  EVENTOS - FILTROS
+        // ================================================================
+        filtroSalgadoHist.addEventListener('change', renderizarHistorico);
+        filtroPagamentoHist.addEventListener('change', renderizarHistorico);
+        filtroFormaHist.addEventListener('change', renderizarHistorico);
+        filtroDataHist.addEventListener('change', renderizarHistorico);
+
+        filtroDiarioData.addEventListener('change', renderizarDiario);
+        filtroDiarioSalgado.addEventListener('change', renderizarDiario);
+
+        let timeoutCliente;
+        filtroClienteNome.addEventListener('input', function() {
+            clearTimeout(timeoutCliente);
+            timeoutCliente = setTimeout(renderizarClientes, 300);
+        });
+
+        // ================================================================
+        //  RENDER TUDO
+        // ================================================================
+        function renderizarTudo() {
+            renderizarVendas();
+            renderizarDashboard();
+            renderizarHistorico();
+            renderizarDiario();
+            renderizarClientes();
+            renderizarSalgados();
+        }
+
+        // ================================================================
+        //  NOTIFICAÇÃO DE PENDÊNCIAS (Push)
+        // ================================================================
+        function verificarPendencias() {
+            const pendencias = getVendasPendentes();
+            if (pendencias.length > 0) {
+                const total = pendencias.reduce((acc, v) => {
+                    const s = getSalgadoPorId(v.salgadoId);
+                    return acc + (s ? v.qtd * s.valor : 0);
+                }, 0);
+                mostrarNotificacao(`⏳ Você tem ${pendencias.length} pendência(s) no valor de R$ ${total.toFixed(2)}`, 'warning');
+            }
+        }
+
+        // ================================================================
+        //  INICIALIZAÇÃO
+        // ================================================================
+        carregarDados();
+
+        const hojeStr = new Date().toISOString().split('T')[0];
+        filtroDiarioData.value = hojeStr;
+
+        renderizarTudo();
+
+        setTimeout(verificarPendencias, 2000);
+        setInterval(verificarPendencias, 300000);
+
+        console.log('🔥 Shekinah v2.1 carregado com sucesso!');
+        console.log(`📊 ${vendas.length} vendas no total, ${salgados.length} salgados cadastrados.`);
+        console.log(`⏳ ${getVendasPendentes().length} pendências.`);
+        console.log(`📦 Cada bandeja = ${BANDEJA_UNIDADES} unidades`);
+        console.log('👩‍💻 Desenvolvido por Deh Januário');
+    </script>
+
+</body>
+</html>
